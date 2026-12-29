@@ -12,6 +12,7 @@ input{background:#222;color:#fff;border:1px solid #d4af37;width:70%}
 nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:16px}
 nav a{color:#d4af37;text-decoration:none;font-weight:bold}
 .page{display:none} .active{display:block} small{color:#aaa}
+.share{background:#25D366;color:#000}
 </style></head><body>
 <h1>OP ORA PRIME</h1>
 <p>Own a Piece of Big Companies.</p>
@@ -35,6 +36,7 @@ nav a{color:#d4af37;text-decoration:none;font-weight:bold}
 <input id="amt" type="number" value="10000" oninput="calc()">
 <p class="price" id="res"></p><p id="pct"></p>
 <button onclick="saveItem()">Save to Portfolio</button>
+<button class="share" onclick="shareWA()">Share on WhatsApp</button>
 <p id="saved"></p>
 <small>Demo only. No real money, no real shares.</small></div>
 </section>
@@ -53,6 +55,7 @@ nav a{color:#d4af37;text-decoration:none;font-weight:bold}
 <p class="price" id="total">UGX 0</p>
 <div id="list"></div>
 <button onclick="clearItems()">Clear</button>
+<button class="share" onclick="shareWA()">Share on WhatsApp</button>
 <p><small>Saved on this phone only.</small></p></div>
 </section>
 
@@ -124,6 +127,15 @@ html || "<p>No saves yet.</p>";
 function clearItems(){
 localStorage.removeItem("op");
 render();
+}
+function shareWA(){
+var amt = document.getElementById("amt").value;
+var msg = "Ora Prime: UGX " + amt;
+msg += " = " + getShares().toFixed(6);
+msg += " shares of " + getStock().n;
+msg += " (demo). Try it: ";
+msg += "https://mukisarodney1-tech.github.io/Ora-Prime-/";
+window.open("https://wa.me/?text=" + encodeURIComponent(msg));
 }
 function showPage(id){
 var pages = document.querySelectorAll(".page");
