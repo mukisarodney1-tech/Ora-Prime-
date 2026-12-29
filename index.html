@@ -1,1 +1,139 @@
-<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ora Prime</title><style>body{margin:0;background:#050505;color:#fff;font-family:Arial;padding:20px 20px 90px}.gold{color:#d4af37}h1{color:#d4af37;letter-spacing:3px}.card{background:#111;border:1px solid #d4af37;border-radius:18px;padding:20px;margin:16px 0}select,input,button{background:#d4af37;border:0;padding:12px;border-radius:10px;font-weight:bold;font-size:16px;margin:4px}input{background:#222;color:#fff;border:1px solid #d4af37;width:70%}.price{font-size:32px;font-weight:bold}nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:16px}nav a{color:#d4af37;text-decoration:none;font-weight:bold}.page{display:none}.page.active{display:block}small{color:#aaa}.item{border-top:1px solid #333;padding:10px 0}</style></head><body><h1>OP ORA PRIME</h1><p>Own a Piece of Big Companies.</p><select id="stock" onchange="update()"><option value="AMZN">Amazon</option><option value="AAPL">Apple</option><option value="TSLA">Tesla</option><option value="MSFT">Microsoft</option></select><select id="c" onchange="update()"><option>UGX</option><option>USD</option><option>KES</option><option>EUR</option><option>GBP</option></select><section id="home" class="page active"><div class="card"><h2 id="name"></h2><p class="price" id="p"></p><p>Sample price, not live. Education only, not financial advice.</p></div><div class="card"><h2 class="gold">Calculator</h2><p>If I invest UGX:</p><input id="amt" type="number" value="10000" oninput="calc()"><p class="price" id="res"></p><p id="pct"></p><button onclick="save()">Save to Portfolio</button><p id="saved"></p><small>Demo only. No real money, no real shares.</small></div></section><section id="learn" class="page"><div class="card"><h2 class="gold">Learn</h2><p>1. Choose a regulated broker available in Uganda.</p><p>2. Verify ID and address.</p><p>3. Fund by bank or mobile money if supported.</p><p>4. Buy fractional shares if available.</p><p>Stocks can fall. No guaranteed profit.</p></div></section><section id="portfolio" class="page"><div class="card"><h2 class="gold">My Demo Portfolio</h2><p class="price" id="total">UGX 0</p><div id="list"></div><button onclick="clearAll()">Clear</button><p><small>Saved on this phone only. Ora Prime does not hold your money.</small></p></div></section><nav><a href="#" onclick="show('home')">Home</a><a href="#" onclick="show('learn')">Learn</a><a href="#" onclick="show('portfolio')">Portfolio</a></nav><script>let stocks={AMZN:{n:'Amazon AMZN',p:231.47},AAPL:{n:'Apple AAPL',p:232.10},TSLA:{n:'Tesla TSLA',p:248.50},MSFT:{n:'Microsoft MSFT',p:428.20}},r={UGX:3742,USD:1,KES:129,EUR:.92,GBP:.79};function cur(){return stocks[document.getElementById('stock').value]}function shares(){return (+document.getElementById('amt').value||0)/(cur().p*3742)}function update(){let s=cur(),c=document.getElementById('c').value;document.getElementById('name').textContent=s.n;document.getElementById('p').textContent=c+' '+(s.p*r[c]).toLocaleString(undefined,{maximumFractionDigits:2});calc()}function calc(){let s=shares();document.getElementById('res').textContent=s.toFixed(6)+' shares';document.getElementById('pct').textContent='That is '+(s*100).toFixed(4)+'% of 1 '+cur().n+' share'}function save(){let a=JSON.parse(localStorage.getItem('op')||'[]');a.push({n:cur().n,amt:+document.getElementById('amt').value||0,sh:shares()});localStorage.setItem('op',JSON.stringify(a));document.getElementById('saved').textContent='Saved ✅ Tap Portfolio below';render()}function render(){let a=JSON.parse(localStorage.getItem('op')||'[]'),t=0,h='';a.forEach(x=>{t+=x.amt;h+='<div class=item><b>'+x.n+'</b><br>UGX '+x.amt.toLocaleString()+' = '+x.sh.toFixed(6)+' shares</div>'});document.getElementById('total').textContent='UGX '+t.toLocaleString();document.getElementById('list').innerHTML=h||'<p>No saves yet. Go Home and save.</p>'}function clearAll(){localStorage.removeItem('op');render()}function show(id){document.querySelectorAll('.page').forEach(x=>x.classList
+<!doctype html>
+<html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ora Prime</title>
+<style>
+body{margin:0;background:#050505;color:#fff;font-family:Arial;padding:20px 20px 90px}
+.gold{color:#d4af37} h1{color:#d4af37;letter-spacing:3px}
+.card{background:#111;border:1px solid #d4af37;border-radius:18px;padding:20px;margin:16px 0}
+select,input,button{background:#d4af37;border:0;padding:12px;border-radius:10px;font-weight:bold;font-size:16px;margin:4px}
+input{background:#222;color:#fff;border:1px solid #d4af37;width:70%}
+.price{font-size:30px;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:16px}
+nav a{color:#d4af37;text-decoration:none;font-weight:bold}
+.page{display:none} .active{display:block} small{color:#aaa}
+</style></head><body>
+<h1>OP ORA PRIME</h1>
+<p>Own a Piece of Big Companies.</p>
+<select id="stock" onchange="update()">
+<option value="AMZN">Amazon</option>
+<option value="AAPL">Apple</option>
+<option value="TSLA">Tesla</option>
+<option value="MSFT">Microsoft</option>
+</select>
+<select id="cur" onchange="update()">
+<option>UGX</option><option>USD</option><option>KES</option>
+<option>EUR</option><option>GBP</option>
+</select>
+
+<section id="home" class="page active">
+<div class="card"><h2 id="sname">Amazon AMZN</h2>
+<p class="price" id="sprice"></p>
+<p>Sample price, not live. Education only.</p></div>
+<div class="card"><h2 class="gold">Calculator</h2>
+<p>If I invest UGX:</p>
+<input id="amt" type="number" value="10000" oninput="calc()">
+<p class="price" id="res"></p><p id="pct"></p>
+<button onclick="saveItem()">Save to Portfolio</button>
+<p id="saved"></p>
+<small>Demo only. No real money, no real shares.</small></div>
+</section>
+
+<section id="learn" class="page">
+<div class="card"><h2 class="gold">Learn</h2>
+<p>1. Choose a regulated broker in Uganda.</p>
+<p>2. Verify ID and address.</p>
+<p>3. Fund if supported.</p>
+<p>4. Buy fractional shares if available.</p>
+<p>Stocks can fall. No guaranteed profit.</p></div>
+</section>
+
+<section id="portfolio" class="page">
+<div class="card"><h2 class="gold">My Demo Portfolio</h2>
+<p class="price" id="total">UGX 0</p>
+<div id="list"></div>
+<button onclick="clearItems()">Clear</button>
+<p><small>Saved on this phone only.</small></p></div>
+</section>
+
+<nav>
+<a href="#" onclick="showPage('home');return false">Home</a>
+<a href="#" onclick="showPage('learn');return false">Learn</a>
+<a href="#" onclick="showPage('portfolio');return false">Portfolio</a>
+</nav>
+
+<script>
+var stocks = {
+AMZN:{n:"Amazon AMZN",p:231.47},
+AAPL:{n:"Apple AAPL",p:232.10},
+TSLA:{n:"Tesla TSLA",p:248.50},
+MSFT:{n:"Microsoft MSFT",p:428.20}
+};
+var rates = {UGX:3742,USD:1,KES:129,EUR:0.92,GBP:0.79};
+function getStock(){
+return stocks[document.getElementById("stock").value];
+}
+function getShares(){
+var a = Number(document.getElementById("amt").value) || 0;
+return a / (getStock().p * 3742);
+}
+function update(){
+var s = getStock();
+var c = document.getElementById("cur").value;
+document.getElementById("sname").textContent = s.n;
+document.getElementById("sprice").textContent =
+c + " " + Math.round(s.p * rates[c]).toLocaleString();
+calc();
+}
+function calc(){
+var s = getShares();
+document.getElementById("res").textContent =
+s.toFixed(6) + " shares";
+document.getElementById("pct").textContent =
+"That is " + (s*100).toFixed(4) + "% of 1 share";
+}
+function saveItem(){
+var items = [];
+try{ items = JSON.parse(localStorage.getItem("op") || "[]"); }catch(e){}
+items.push({
+n:getStock().n,
+amt:Number(document.getElementById("amt").value) || 0,
+sh:getShares()
+});
+localStorage.setItem("op", JSON.stringify(items));
+document.getElementById("saved").textContent =
+"Saved. Tap Portfolio below";
+render();
+}
+function render(){
+var items = [];
+try{ items = JSON.parse(localStorage.getItem("op") || "[]"); }catch(e){}
+var total = 0;
+var html = "";
+for(var i=0;i<items.length;i++){
+total += items[i].amt;
+html += "<p><b>" + items[i].n + "</b><br>";
+html += "UGX " + items[i].amt.toLocaleString();
+html += " = " + items[i].sh.toFixed(6) + " shares</p>";
+}
+document.getElementById("total").textContent =
+"UGX " + total.toLocaleString();
+document.getElementById("list").innerHTML =
+html || "<p>No saves yet.</p>";
+}
+function clearItems(){
+localStorage.removeItem("op");
+render();
+}
+function showPage(id){
+var pages = document.querySelectorAll(".page");
+for(var i=0;i<pages.length;i++){
+pages[i].classList.remove("active");
+}
+document.getElementById(id).classList.add("active");
+render();
+}
+update();
+render();
+</script>
+</body></html>
