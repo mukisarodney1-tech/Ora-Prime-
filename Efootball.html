@@ -1,25 +1,62 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;overflow:hidden;font-family:Arial;user-select:none}canvas{position:fixed;top:0;left:0}#hud{position:fixed;top:10px;width:100%;text-align:center;color:#fff;font-size:22px;font-weight:bold;text-shadow:2px 2px #000;z-index:2}#pad{position:fixed;bottom:15px;width:100%;text-align:center;z-index:2}button{font-size:24px;padding:16px 20px;margin:4px;border:0;border-radius:14px;background:#ffd400;font-weight:bold}#s{background:#ff3b30;color:#fff}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script></head><body><div id="hud">⚽ Goals: 0</div><div id="pad"><button ontouchstart="k.l=1" ontouchend="k.l=0">⬅️</button><button ontouchstart="k.u=1" ontouchend="k.u=0">⬆️ RUN</button><button ontouchstart="k.r=1" ontouchend="k.r=0">➡️</button><button id="s" onclick="shoot()">SHOOT</button></div><script>
-let sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);
-let cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
-let rn=new THREE.WebGLRenderer();rn.setSize(innerWidth,innerHeight);document.body.appendChild(rn.domElement);
-sc.add(new THREE.AmbientLight(0xffffff,.95));
-let pitch=new THREE.Mesh(new THREE.PlaneGeometry(30,60),new THREE.MeshLambertMaterial({color:0x0a8a35}));pitch.rotation.x=-Math.PI/2;sc.add(pitch);
-let wm=new THREE.MeshLambertMaterial({color:0xffffff});
-[[-4,1.5,-28,.2,3,.2],[4,1.5,-28,.2,3,.2],[0,3,-28,8.2,.2,.2]].forEach(a=>{let m=new THREE.Mesh(new THREE.BoxGeometry(a[3],a[4],a[5]),wm);m.position.set(a[0],a[1],a[2]);sc.add(m)});
-// stadium stands
-function stand(x,z,w,d,ry){let g=new THREE.Group();
-for(let i=0;i<5;i++){let s=new THREE.Mesh(new THREE.BoxGeometry(w,1.2,d),new THREE.MeshLambertMaterial({color:i%2?0x2244aa:0x3355cc}));s.position.set(0,1+i*1.2,-i*1.4);g.add(s);
-for(let j=0;j<40;j++){let f=new THREE.Mesh(new THREE.SphereGeometry(.28,6,6),new THREE.MeshLambertMaterial({color:[0xffcc99,0xff4444,0xffff44,0xffffff,0x44ff88][j%5]}));f.position.set(-w/2+Math.random()*w,1.9+i*1.2,-i*1.4);g.add(f)}}
-g.position.set(x,0,z);g.rotation.y=ry;sc.add(g)}
-stand(0,-42,55,3,0);stand(-24,0,65,3,Math.PI/2);stand(24,0,65,3,-Math.PI/2);stand(0,42,55,3,Math.PI);
-// floodlights
-[[-20,-36],[20,-36],[-20,36],[20,36]].forEach(a=>{let p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,16,8),wm);p.position.set(a[0],8,a[1]);sc.add(p);let l=new THREE.Mesh(new THREE.BoxGeometry(3,2,.4),new THREE.MeshBasicMaterial({color:0xffffcc}));l.position.set(a[0],16,a[1]);sc.add(l)});
-function mk(c){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.1,12),new THREE.MeshLambertMaterial({color:c}));b.position.y=1.15;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.32,16,16),new THREE.MeshLambertMaterial({color:0x8d5524}));h.position.y=2.05;g.add(h);[-.2,.2].forEach(x=>{let l=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.65,8),wm);l.position.set(x,.33,0);g.add(l)});sc.add(g);return g}
-let pl=mk(0x0044ff);pl.position.set(0,0,18);
-let kp=mk(0xffd400);kp.position.set(0,0,-26.5);
-let df=[mk(0xff2222),mk(0xff2222),mk(0xff2222)];
-let ball=new THREE.Mesh(new THREE.SphereGeometry(.35,20,20),wm);sc.add(ball);
-let k={},goals=0,shot=false,msg='';
-function reset(){pl.position.set(0,0,18);shot=false;df[0].position.set(-6,0,0);df[1].position.set(6,0,0);df[2].position.set(0,0,-12)}reset();
-function shoot(){shot=true}
-function loop(){request
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>KABALE CITY GTA</title>
+<style>body{margin:0;overflow:hidden;font-family:Arial}
+#hud{position:fixed;top:10px;left:10px;color:#fff;font-weight:bold;text-shadow:2px 2px #000;z-index:5}
+#msg{position:fixed;top:55px;width:100%;text-align:center;color:#ffe600;font-weight:bold;text-shadow:2px 2px #000;z-index:5}
+.btn{position:fixed;bottom:25px;width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:2px solid #fff;z-index:5}
+#enter{right:20px}#gas{right:105px;bottom:90px}#brake{right:105px}
+#joy{position:fixed;left:25px;bottom:25px;width:110px;height:110px;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid #fff;z-index:5}
+#stick{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff}
+</style></head><body>
+<div id="hud">💵 $0 ❤️ 100 ⭐ 0</div><div id="msg">Walk to a car, press ENTER</div>
+<div id="joy"><div id="stick"></div></div>
+<button class="btn" id="enter">ENTER</button><button class="btn" id="gas">▲</button><button class="btn" id="brake">▼</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x87bfe8);scene.fog=new THREE.Fog(0x87bfe8,60,220);
+let cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+let ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);
+ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xbfe3ff,0x3a6b35,.9));
+let sun=new THREE.DirectionalLight(0xfff2cc,1.1);sun.position.set(80,120,50);sun.castShadow=true;
+sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;
+sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+
+// building window texture made by code
+function buildingTex(color){
+ let c=document.createElement('canvas');c.width=c.height=256;let x=c.getContext('2d');
+ x.fillStyle=color;x.fillRect(0,0,256,256);
+ for(let r=0;r<8;r++)for(let col=0;col<5;col++){
+  x.fillStyle=Math.random()>.25?'#bfe8ff':'#ffe9a0';
+  x.fillRect(18+col*48,16+r*30,30,18);}
+ return new THREE.CanvasTexture(c);
+}
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(420,420),new THREE.MeshLambertMaterial({color:0x4a9e4a}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+// roads with lines + sidewalks
+for(let i=-3;i<=3;i++){
+ [[420,13,0,i*52],[13,420,i*52,0]].forEach(r=>{
+  let road=new THREE.Mesh(new THREE.PlaneGeometry(r[0],r[1]),new THREE.MeshLambertMaterial({color:0x2b2b2b}));
+  road.rotation.x=-Math.PI/2;road.position.set(r[2],.02,r[3]);road.receiveShadow=true;scene.add(road);});
+ for(let d=-200;d<200;d+=10){
+  let line=new THREE.Mesh(new THREE.PlaneGeometry(4,.35),new THREE.MeshBasicMaterial({color:0xffffff}));
+  line.rotation.x=-Math.PI/2;line.position.set(d,.04,i*52);scene.add(line);
+  let line2=line.clone();line2.rotation.z=Math.PI/2;line2.position.set(i*52,.04,d);scene.add(line2);}
+}
+// buildings, trees, lamps
+let colors=['#c9a689','#9db3c8','#d6c7b2','#a8b8a0','#c8a0a0','#8fa3bf'];
+for(let i=0;i<110;i++){
+ let x=(Math.random()-.5)*360,z=(Math.random()-.5)*360;
+ if(Math.abs(((x%52)+52)%52-26)<14||Math.abs(((z%52)+52)%52-26)<14)continue;
+ let h=12+Math.random()*42,w=13+Math.random()*8;
+ let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),
+  new THREE.MeshLambertMaterial({map:buildingTex(colors[i%colors.length])}));
+ b.position.set(x,h/2,z);b.castShadow=b.receiveShadow=true;scene.add(b);
+}
+function tree(x,z){
+ let g=new THREE.Group();
+ let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.35,2.4,8),new THREE.MeshLambertMaterial({color:0x6b4423}));
+ trunk.position.y=1.2;trunk.castShadow=true;g.add(trunk);
+ let leaves=new THREE.Mesh(new THREE.SphereGeometry(1.9,12,10),new THREE.MeshLambertMaterial
