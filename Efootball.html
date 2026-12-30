@@ -1,11 +1,19 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><style>body{margin:0;overflow:hidden;font-family:Arial;user-select:none}canvas{position:fixed;top:0;left:0}#hud{position:fixed;top:10px;width:100%;text-align:center;color:#fff;font-size:22px;font-weight:bold;text-shadow:2px 2px #000;z-index:2}#pad{position:fixed;bottom:15px;width:100%;text-align:center;z-index:2}button{font-size:24px;padding:16px 20px;margin:4px;border:0;border-radius:14px;background:#ffd400;font-weight:bold}#s{background:#ff3b30;color:#fff}</style><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script></head><body><div id="hud">⚽ Goals: 0</div><div id="pad"><button ontouchstart="k.l=1" ontouchend="k.l=0">⬅️</button><button ontouchstart="k.u=1" ontouchend="k.u=0">⬆️ RUN</button><button ontouchstart="k.r=1" ontouchend="k.r=0">➡️</button><button id="s" onclick="shoot()">SHOOT</button></div><script>
 let sc=new THREE.Scene();sc.background=new THREE.Color(0x87ceeb);
-let cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+let cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,300);
 let rn=new THREE.WebGLRenderer();rn.setSize(innerWidth,innerHeight);document.body.appendChild(rn.domElement);
 sc.add(new THREE.AmbientLight(0xffffff,.95));
 let pitch=new THREE.Mesh(new THREE.PlaneGeometry(30,60),new THREE.MeshLambertMaterial({color:0x0a8a35}));pitch.rotation.x=-Math.PI/2;sc.add(pitch);
 let wm=new THREE.MeshLambertMaterial({color:0xffffff});
 [[-4,1.5,-28,.2,3,.2],[4,1.5,-28,.2,3,.2],[0,3,-28,8.2,.2,.2]].forEach(a=>{let m=new THREE.Mesh(new THREE.BoxGeometry(a[3],a[4],a[5]),wm);m.position.set(a[0],a[1],a[2]);sc.add(m)});
+// stadium stands
+function stand(x,z,w,d,ry){let g=new THREE.Group();
+for(let i=0;i<5;i++){let s=new THREE.Mesh(new THREE.BoxGeometry(w,1.2,d),new THREE.MeshLambertMaterial({color:i%2?0x2244aa:0x3355cc}));s.position.set(0,1+i*1.2,-i*1.4);g.add(s);
+for(let j=0;j<40;j++){let f=new THREE.Mesh(new THREE.SphereGeometry(.28,6,6),new THREE.MeshLambertMaterial({color:[0xffcc99,0xff4444,0xffff44,0xffffff,0x44ff88][j%5]}));f.position.set(-w/2+Math.random()*w,1.9+i*1.2,-i*1.4);g.add(f)}}
+g.position.set(x,0,z);g.rotation.y=ry;sc.add(g)}
+stand(0,-42,55,3,0);stand(-24,0,65,3,Math.PI/2);stand(24,0,65,3,-Math.PI/2);stand(0,42,55,3,Math.PI);
+// floodlights
+[[-20,-36],[20,-36],[-20,36],[20,36]].forEach(a=>{let p=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,16,8),wm);p.position.set(a[0],8,a[1]);sc.add(p);let l=new THREE.Mesh(new THREE.BoxGeometry(3,2,.4),new THREE.MeshBasicMaterial({color:0xffffcc}));l.position.set(a[0],16,a[1]);sc.add(l)});
 function mk(c){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,1.1,12),new THREE.MeshLambertMaterial({color:c}));b.position.y=1.15;g.add(b);let h=new THREE.Mesh(new THREE.SphereGeometry(.32,16,16),new THREE.MeshLambertMaterial({color:0x8d5524}));h.position.y=2.05;g.add(h);[-.2,.2].forEach(x=>{let l=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.65,8),wm);l.position.set(x,.33,0);g.add(l)});sc.add(g);return g}
 let pl=mk(0x0044ff);pl.position.set(0,0,18);
 let kp=mk(0xffd400);kp.position.set(0,0,-26.5);
@@ -14,17 +22,4 @@ let ball=new THREE.Mesh(new THREE.SphereGeometry(.35,20,20),wm);sc.add(ball);
 let k={},goals=0,shot=false,msg='';
 function reset(){pl.position.set(0,0,18);shot=false;df[0].position.set(-6,0,0);df[1].position.set(6,0,0);df[2].position.set(0,0,-12)}reset();
 function shoot(){shot=true}
-function loop(){requestAnimationFrame(loop);
-if(k.l)pl.position.x-=.18;if(k.r)pl.position.x+=.18;if(k.u)pl.position.z-=.22;
-pl.position.x=Math.max(-13,Math.min(13,pl.position.x));pl.position.z=Math.max(-24,Math.min(26,pl.position.z));
-pl.position.y=Math.abs(Math.sin(Date.now()/120))*.12;
-if(!shot)ball.position.set(pl.position.x,.35,pl.position.z-.8);
-else{ball.position.z-=.7;ball.rotation.x-=.3;
-if(ball.position.z<-28){msg=Math.abs(ball.position.x)<4?'GOAL! 🎉':'Missed!';if(Math.abs(ball.position.x)<4)goals++;reset()}
-if(Math.abs(ball.position.x-kp.position.x)<1&&Math.abs(ball.position.z-kp.position.z)<1){msg='Saved! 🧤';reset()}}
-kp.position.x+=Math.sign(ball.position.x-kp.position.x)*.06;
-df.forEach(d=>{d.position.x+=Math.sign(pl.position.x-d.position.x)*.035;d.position.z+=Math.sign(pl.position.z-d.position.z)*.03;if(d.position.distanceTo(pl.position)<1.1){msg='Tackled!';reset()}});
-cam.position.set(pl.position.x*.6,7,pl.position.z+11);cam.lookAt(pl.position.x,1,pl.position.z-8);
-hud.innerText='⚽ Goals: '+goals+' '+msg;rn.render(sc,cam)}
-loop();
-</script></body></html>
+function loop(){request
