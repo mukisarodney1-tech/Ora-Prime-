@@ -1,31 +1,79 @@
-<!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>KABALE CITY GTA</title>
-<style>body{margin:0;overflow:hidden;font-family:Arial;background:#87bfe8}
-canvas{position:fixed;top:0;left:0;z-index:0}
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>body{margin:0;overflow:hidden;font-family:Arial}canvas{position:fixed;top:0;left:0}
 #hud{position:fixed;top:10px;left:10px;color:#fff;font-weight:bold;text-shadow:2px 2px #000;z-index:5}
-#msg{position:fixed;top:55px;width:100%;text-align:center;color:#ffe600;font-weight:bold;text-shadow:2px 2px #000;z-index:5}
-.btn{position:fixed;bottom:25px;width:70px;height:70px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:2px solid #fff;z-index:5;font-size:13px}
-#enter{right:20px}#gas{right:105px;bottom:90px}#brake{right:105px}
-#shoot{right:20px;bottom:110px;background:rgba(180,0,0,.6)}
+#msg{position:fixed;top:50px;width:100%;text-align:center;color:#ffe600;font-weight:bold;text-shadow:2px 2px #000;z-index:5}
+.b{position:fixed;bottom:25px;width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;border:2px solid #fff;z-index:5}
+#enter{right:20px}#gas{right:100px;bottom:90px}#brake{right:100px}#shoot{right:20px;bottom:110px;background:rgba(180,0,0,.6)}
 #joy{position:fixed;left:25px;bottom:25px;width:110px;height:110px;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid #fff;z-index:5}
-#stick{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff}
-</style></head><body>
-<div id="hud">💵 $0 ❤️ 100 ⭐ 0</div><div id="msg">v7 Loading...</div>
+#stick{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff}</style></head><body>
+<div id="hud"></div><div id="msg">v7 EVERYTHING - Go to yellow marker!</div>
 <div id="joy"><div id="stick"></div></div>
-<button class="btn" id="enter">ENTER</button><button class="btn" id="gas">▲</button>
-<button class="btn" id="brake">▼</button><button class="btn" id="shoot">SHOOT</button>
-<script>window.onerror=function(m){document.getElementById('msg').textContent='ERROR: '+m;};</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-if(typeof THREE==='undefined'){document.getElementById('msg').textContent='ERROR: 3D library did not load';}
-else{
-var scene=new THREE.Scene();scene.background=new THREE.Color(0x87bfe8);scene.fog=new THREE.Fog(0x87bfe8,80,240);
-var cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,600);cam.position.set(0,9,12);
-var ren=new THREE.WebGLRenderer({antialias:false});ren.setPixelRatio(1);ren.setSize(innerWidth,innerHeight);
-document.body.appendChild(ren.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x3a6b35,1));
-var sun=new THREE.DirectionalLight(0xfff2cc,0.8);sun.position.set(60,100,40);scene.add(sun);
-function msg(t){document.getElementById('msg').textContent=t;}
-msg('v7 EVERYTHING - Go to yellow mission marker!');
-function buildingTex(color){var c=document.createElement('canvas
+<button class="b" id="enter">ENTER</button><button class="b" id="gas">▲</button>
+<button class="b" id="brake">▼</button><button class="b" id="shoot">SHOOT</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+var S=new THREE.Scene();S.background=new THREE.Color(0x87bfe8);S.fog=new THREE.Fog(0x87bfe8,80,240);
+var C=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+var R=new THREE.WebGLRenderer();R.setSize(innerWidth,innerHeight);document.body.appendChild(R.domElement);
+S.add(new THREE.HemisphereLight(0xffffff,0x3a6b35,1.1));
+function M(c){return new THREE.MeshLambertMaterial({color:c})}
+function box(w,h,d,c,x,y,z,p){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);(p||S).add(m);return m}
+var g=new THREE.Mesh(new THREE.PlaneGeometry(420,420),M(0x4a9e4a));g.rotation.x=-1.57;S.add(g);
+for(var i=-3;i<=3;i++){var r=box(420,.1,13,0x2b2b2b,0,.02,i*52);var r2=box(13,.1,420,0x2b2b2b,i*52,.03,0)}
+var solids=[],cols=[0xc9a689,0x9db3c8,0xd6c7b2,0xa8b8a0,0xc8a0a0];
+for(var i=0;i<70;i++){var x=(Math.random()-.5)*360,z=(Math.random()-.5)*360;
+if(Math.abs(x%52)<16||Math.abs(z%52)<16||Math.abs(x)<20&&Math.abs(z)<20)continue;
+var h=12+Math.random()*38;box(15,h,15,cols[i%5],x,h/2,z);solids.push([x,z])}
+for(var i=0;i<40;i++){var x=(Math.random()-.5)*380,z=(Math.random()-.5)*380;
+box(.5,2.4,.5,0x6b4423,x,1.2,z);var l=new THREE.Mesh(new THREE.SphereGeometry(1.9,8,6),M(0x1f7a2e));l.position.set(x,3.8,z);S.add(l)}
+function hit(o,rad){for(var i=0;i<solids.length;i++){var dx=o.position.x-solids[i][0],dz=o.position.z-solids[i][1];
+var px=7.5+rad-Math.abs(dx),pz=7.5+rad-Math.abs(dz);
+if(px>0&&pz>0){if(px<pz)o.position.x=solids[i][0]+(dx>0?1:-1)*(7.5+rad);else o.position.z=solids[i][1]+(dz>0?1:-1)*(7.5+rad);return 1}}return 0}
+function person(shirt){var p=new THREE.Group();p.userData.l=[];
+box(.8,1,.42,shirt,0,1.42,0,p);
+var hd=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),M(0x6b4423));hd.position.y=2.25;p.add(hd);
+[[-.55,1.85,shirt],[.55,1.85,shirt],[-.22,.92,0x222222],[.22,.92,0x222222]].forEach(function(a){
+var geo=new THREE.BoxGeometry(.26,.95,.26);geo.translate(0,-.47,0);
+var m=new THREE.Mesh(geo,M(a[2]));m.position.set(a[0],a[1],0);p.add(m);p.userData.l.push(m)});
+S.add(p);return p}
+var P=person(0x177a2e);box(.12,.18,.65,0x111111,.55,1.15,.45,P);
+var people=[];for(var i=0;i<16;i++){var p=person(cols[i%5]*1+0x330000);
+p.position.set((Math.random()-.5)*300,0,Math.round((Math.random()-.5)*6)*52+8);
+p.userData.d=Math.random()*6.28;p.userData.s=.06;p.userData.w=Math.random()*9;p.userData.a=1;people.push(p)}
+function car(c,x,z,cop){var o=new THREE.Group();box(2,.62,4.5,c,0,.62,0,o);box(1.75,.62,2.2,0x182838,0,1.2,-.15,o);
+box(1.6,.22,.1,0xfff6a0,0,.68,-2.26,o);
+if(cop)o.userData.bar=box(1.4,.22,.5,0xff2222,0,1.65,0,o);
+[[-.95,1.45],[.95,1.45],[-.95,-1.45],[.95,-1.45]].forEach(function(w){
+var wh=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.32,10),M(0x111111));
+wh.rotation.z=1.57;wh.position.set(w[0],.44,w[1]);o.add(wh)});
+o.position.set(x,0,z);S.add(o);return o}
+var cars=[car(0xffffff,4,10),car(0xd81f26,-6,32),car(0x1f5fd8,52,-8),car(0xffc400,-52,12),car(0x00a86b,8,-52)];
+var cop=car(0xffffff,32,62,1),traffic=[];
+for(var i=0;i<8;i++){var t=car(cols[i%5],0,0);t.userData={h:i%2==0,lane:Math.round((Math.random()-.5)*6)*52+(i%4<2?3:-3),pos:(Math.random()-.5)*380,sp:i%4<2?.45:-.45};traffic.push(t)}
+var marker=new THREE.Mesh(new THREE.CylinderGeometry(3,3,6,16,1,true),
+new THREE.MeshBasicMaterial({color:0xffe600,transparent:true,opacity:.45,side:THREE.DoubleSide}));
+marker.position.set(52,3,52);S.add(marker);
+var money=[];for(var i=0;i<25;i++){var m=box(1.1,.18,1.7,0x19e36b,(Math.random()-.5)*320,1,Math.round((Math.random()-.5)*6)*52);money.push(m)}
+var keys={},joy={x:0,y:0},inCar=null,speed=0,cash=0,hp=100,want=0,ang=0,walk=0,gas=0,brake=0,ammo=30;
+function msg(t){document.getElementById('msg').textContent=t}
+onkeydown=function(e){keys[e.key.toLowerCase()]=1};onkeyup=function(e){keys[e.key.toLowerCase()]=0};
+gasEl=document.getElementById('gas');brEl=document.getElementById('brake');
+gasEl.ontouchstart=function(e){gas=1;e.preventDefault()};gasEl.ontouchend=function(){gas=0};
+brEl.ontouchstart=function(e){brake=1;e.preventDefault()};brEl.ontouchend=function(){brake=0};
+document.getElementById('enter').onclick=function(){
+if(inCar){P.position.set(inCar.position.x+2.5,0,inCar.position.z);P.visible=1;inCar=null;speed=0;msg('Left car')}
+else{var n=null;cars.forEach(function(c){if(c.position.distanceTo(P.position)<4.5)n=c});
+if(n){inCar=n;P.visible=0;want=Math.min(5,want+1);msg('Police coming! Go to yellow marker!')}else msg('No car near')}};
+document.getElementById('shoot').onclick=function(){
+if(inCar||ammo<=0){msg(inCar?'Leave car to shoot':'No ammo');return}
+ammo--;want=Math.min(5,want+1);var fx=Math.sin(ang),fz=Math.cos(ang),best=35,hitP=null;
+people.forEach(function(p){if(!p.userData.a)return;var dx=p.position.x-P.position.x,dz=p.position.z-P.position.z;
+var d=Math.sqrt(dx*dx+dz*dz);if(d<best&&d>0&&(dx/d)*fx+(dz/d)*fz>.92){best=d;hitP=p}});
+if(hitP){hitP.userData.a=0;hitP.rotation.x=-1.57;hitP.position.y=.4;cash+=50;msg('Hit! +$50')}else msg('Bang! Ammo '+ammo);
+people.forEach(function(p){p.userData.s=.22})};
+var J=document.getElementById('joy'),ST=document.getElementById('stick');
+function mj(e){var r=J.getBoundingClientRect(),t=e.touches[0];
+joy.x=Math.max(-1,Math.min(1,(t.clientX-r.left-55)/40));joy.y=Math.max(-1,Math.min(1,(t.clientY-r.top-55)/40));
+ST.style.left=35+joy.x*30+'px';ST.style.top=35+joy.y*30+'px';e.preventDefault()}
+J.ontouchstart=mj;J.ontouchmove=mj;J.ontouchend=function(){joy.x=joy.y=0;ST.style.left='35px';ST.style.top='35px'};
+function loop(){requestAnimationFrame(loop);var T=inCar||P;
+if(inCar){if(keys.w||gas)speed=Math.min(speed+.018,.95);else if(keys.s||brake
