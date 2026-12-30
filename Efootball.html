@@ -10,13 +10,13 @@ canvas{position:fixed;top:0;left:0;z-index:0}
 #joy{position:fixed;left:25px;bottom:25px;width:110px;height:110px;border-radius:50%;background:rgba(0,0,0,.4);border:2px solid #fff;z-index:5}
 #stick{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#fff}
 </style></head><body>
-<div id="hud">💵 $0 ❤️ 100 ⭐ 0</div><div id="msg">v4 Smooth - Walk to a car, press ENTER</div>
+<div id="hud">💵 $0 ❤️ 100 ⭐ 0</div><div id="msg">v5 Fixed - Walk to a car, press ENTER</div>
 <div id="joy"><div id="stick"></div></div>
 <button class="btn" id="enter">ENTER</button><button class="btn" id="gas">▲</button><button class="btn" id="brake">▼</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-var scene=new THREE.Scene();scene.background=new THREE.Color(0x87bfe8);scene.fog=new THREE.Fog(0x87bfe8,70,230);
-var cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,600);cam.position.set(0,9,13);
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x87bfe8);scene.fog=new THREE.Fog(0x87bfe8,80,240);
+var cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,600);cam.position.set(0,14,16);
 var ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;
 document.body.appendChild(ren.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x3a6b35,0.95));
@@ -39,12 +39,24 @@ for(var i=-3;i<=3;i++){
   l1.rotation.x=-Math.PI/2;l1.position.set(d,0.05,i*52);scene.add(l1);
   var l2=new THREE.Mesh(new THREE.PlaneGeometry(0.35,4),new THREE.MeshBasicMaterial({color:0xffffff}));
   l2.rotation.x=-Math.PI/2;l2.position.set(i*52,0.05,d);scene.add(l2);}}
+var solids=[];
 var colors=['#c9a689','#9db3c8','#d6c7b2','#a8b8a0','#c8a0a0','#8fa3bf'];
 for(var b=0;b<100;b++){var bx=(Math.random()-0.5)*360,bz=(Math.random()-0.5)*360;
- if(Math.abs(bx%52)<15||Math.abs(bz%52)<15)continue;
+ if(Math.abs(bx%52)<16||Math.abs(bz%52)<16)continue;
+ if(Math.abs(bx)<18&&Math.abs(bz)<18)continue;
  var h=12+Math.random()*40,w=13+Math.random()*8;
  var bd=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),new THREE.MeshLambertMaterial({map:buildingTex(colors[b%6])}));
- bd.position.set(bx,h/2,bz);bd.castShadow=true;bd.receiveShadow=true;scene.add(bd);}
+ bd.position.set(bx,h/2,bz);bd.castShadow=true;bd.receiveShadow=true;scene.add(bd);
+ solids.push({x:bx,z:bz,half:w/2});}
+function collide(obj,radius){
+ for(var i=0;i<solids.length;i++){var s=solids[i];
+  var dx=obj.position.x-s.x,dz=obj.position.z-s.z;
+  var px=s.half+radius-Math.abs(dx),pz=s.half+radius-Math.abs(dz);
+  if(px>0&&pz>0){
+   if(px<pz)obj.position.x=s.x+(dx>0?1:-1)*(s.half+radius);
+   else obj.position.z=s.z+(dz>0?1:-1)*(s.half+radius);
+   return true;}}
+ return false;}
 function tree(x,z){var g=new THREE.Group();
  var tr=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.35,2.4,8),new THREE.MeshLambertMaterial({color:0x6b4423}));
  tr.position.y=1.2;tr.castShadow=true;g.add(tr);
@@ -66,11 +78,7 @@ function makeCar(color,x,z,police){var c=new THREE.Group();
  body.position.y=0.62;body.castShadow=true;c.add(body);
  var cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.62,2.2),new THREE.MeshPhongMaterial({color:0x182838,shininess:120}));
  cabin.position.set(0,1.2,-0.15);cabin.castShadow=true;c.add(cabin);
+ var hl=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.22,0.08),new THREE.MeshBasicMaterial({color:0xfff6a0}));
+ hl.position.set(0,0.68,-2.26);c.add(hl);
  if(police){var bar=new THREE.Mesh(new THREE.BoxGeometry(1.4,0.22,0.5),new THREE.MeshBasicMaterial({color:0xff2222}));
-  bar.position.y=1.65;c.add(bar);c.userData.bar=bar;}
- var wp=[[-0.95,1.45],[0.95,1.45],[-0.95,-1.45],[0.95,-1.45]];
- for(var k=0;k<4;k++){var wh=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.32,18),new THREE.MeshLambertMaterial({color:0x111111}));
-  wh.rotation.z=Math.PI/2;wh.position.set(wp[k][0],0.44,wp[k][1]);wh.castShadow=true;c.add(wh);}
- c.position.set(x,0,z);scene.add(c);return c;}
-var cars=[makeCar(0xffffff,4,10,false),makeCar(0xd81f26,-6,32,false),makeCar(0x1f5fd8,52,-8,false),makeCar(0xffc400,-52,12,false),makeCar(0x00a86b,8,-52,false)];
-var cop=make
+  bar.position.y=1.65;c.add(bar);c
