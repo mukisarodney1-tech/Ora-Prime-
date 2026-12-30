@@ -2,60 +2,48 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Ora Football</title>
+<title>Ora 3D Football</title>
 <style>
-body{margin:0;background:#063d18;color:#fff;font-family:Arial;text-align:center}
-canvas{background:repeating-linear-gradient(#0a7a2f 0 40px,#098a35 40px 80px);display:block;margin:auto;touch-action:none}
-button{font-size:24px;padding:14px 20px;margin:4px;border:0;border-radius:12px;background:#ffd400;font-weight:bold}
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;text-align:center;user-select:none;-webkit-user-select:none}
+#hud{position:fixed;top:10px;left:0;right:0;color:#fff;font-weight:bold;font-size:20px;text-shadow:2px 2px #000;z-index:2}
+#pad{position:fixed;bottom:15px;left:0;right:0;z-index:2}
+button{font-size:24px;padding:16px 20px;margin:4px;border:0;border-radius:14px;background:#ffd400;font-weight:bold}
 #shoot{background:#ff3b30;color:#fff}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<h3 id="hud">⚽ Goals: 0 &nbsp; ⏱️ 60</h3>
-<canvas id="c" width="360" height="480"></canvas>
-<div>
+<div id="hud">⚽ Goals: 0</div>
+<div id="pad">
 <button ontouchstart="k.l=1" ontouchend="k.l=0">⬅️</button>
-<button ontouchstart="k.u=1" ontouchend="k.u=0">⬆️</button>
-<button ontouchstart="k.d=1" ontouchend="k.d=0">⬇️</button>
+<button ontouchstart="k.u=1" ontouchend="k.u=0">⬆️ RUN</button>
 <button ontouchstart="k.r=1" ontouchend="k.r=0">➡️</button>
 <button id="shoot" onclick="shoot()">SHOOT</button>
 </div>
 <script>
-let c=document.getElementById('c'),x=c.getContext('2d');
-let k={},p={x:180,y:400},b={x:180,y:375,vx:0,vy:0,shot:false};
-let defs=[{x:90,y:220},{x:270,y:220},{x:180,y:140}],keep={x:180,y:45};
-let goals=0,time=60,msg='';
-setInterval(()=>{if(time>0)time--},1000);
-function reset(){p={x:180,y:400};b={x:180,y:375,vx:0,vy:0,shot:false}}
-function shoot(){if(!b.shot){b.shot=true;b.vy=-9;b.vx=(180-b.x)/40}}
-function drawPlayer(px,py,color){x.fillStyle=color;x.beginPath();x.arc(px,py,14,0,7);x.fill();x.fillStyle='#fff';x.font='10px Arial';x.fillText('🧦✂️',px-12,py+28)}
-function loop(){
- if(k.l)p.x-=3; if(k.r)p.x+=3; if(k.u)p.y-=3; if(k.d)p.y+=3;
- p.x=Math.max(15,Math.min(345,p.x)); p.y=Math.max(60,Math.min(465,p.y));
- if(!b.shot){b.x=p.x;b.y=p.y-22}
- else{b.x+=b.vx;b.y+=b.vy;
-   if(b.y<35&&b.x>120&&b.x<240){goals++;msg='GOAL! 🎉';reset()}
-   else if(b.y<20||b.x<0||b.x>360){msg='Missed!';reset()}
-   if(Math.abs(b.x-keep.x)<25&&Math.abs(b.y-keep.y)<20){msg='Saved! 🧤';reset()}
- }
- keep.x+=Math.sign(b.x-keep.x)*1.6;
- defs.forEach(d=>{d.x+=Math.sign(p.x-d.x)*0.7;d.y+=Math.sign(p.y-d.y)*0.5;
-   if(Math.hypot(p.x-d.x,p.y-d.y)<26){msg='Tackled!';reset()}});
- x.clearRect(0,0,360,480);
- x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(20,20,320,440);
- x.beginPath();x.arc(180,240,55,0,7);x.stroke();
- x.fillStyle='#fff';x.fillRect(120,10,120,25);
- x.fillStyle='#000';x.font='bold 14px Arial';x.fillText('GOAL',160,28);
- defs.forEach(d=>drawPlayer(d.x,d.y,'red'));
- drawPlayer(keep.x,keep.y,'yellow');
- drawPlayer(p.x,p.y,'blue');
- x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,8,0,7);x.fill();
- x.strokeStyle='#000';x.stroke();
- document.getElementById('hud').innerText='⚽ Goals: '+goals+'  ⏱️ '+time+'  '+msg;
- if(time>0)requestAnimationFrame(loop);
- else document.getElementById('hud').innerText='Full time! Goals: '+goals+' 🏆 Refresh to play again';
+let scene=new THREE.Scene();scene.background=new THREE.Color(0x87ceeb);
+let cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,200);
+let ren=new THREE.WebGLRenderer();ren.setSize(innerWidth,innerHeight);document.body.appendChild(ren.domElement);
+scene.add(new THREE.AmbientLight(0xffffff,0.9));
+let sun=new THREE.DirectionalLight(0xffffff,0.7);sun.position.set(10,20,10);scene.add(sun);
+// pitch
+let pitch=new THREE.Mesh(new THREE.PlaneGeometry(30,60),new THREE.MeshLambertMaterial({color:0x0a8a35}));
+pitch.rotation.x=-Math.PI/2;scene.add(pitch);
+// stripes
+for(let i=0;i<6;i++){let s=new THREE.Mesh(new THREE.PlaneGeometry(30,5),new THREE.MeshLambertMaterial({color:0x0b9a3d}));s.rotation.x=-Math.PI/2;s.position.set(0,0.01,-25+i*10);scene.add(s)}
+// goal
+let postMat=new THREE.MeshLambertMaterial({color:0xffffff});
+function post(x,y,z,w,h,d){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),postMat);m.position.set(x,y,z);scene.add(m)}
+post(-4,1.5,-28,0.2,3,0.2);post(4,1.5,-28,0.2,3,0.2);post(0,3,-28,8.2,0.2,0.2);
+// player maker
+function makePlayer(color){
+ let g=new THREE.Group();
+ let body=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,1.1,12),new THREE.MeshLambertMaterial({color:color}));body.position.y=1.15;g.add(body);
+ let head=new THREE.Mesh(new THREE.SphereGeometry(0.32,16,16),new THREE.MeshLambertMaterial({color:0x8d5524}));head.position.y=2.05;g.add(head);
+ [-0.2,0.2].forEach(x=>{let leg=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.65,8),new THREE.MeshLambertMaterial({color:0xffffff}));leg.position.set(x,0.33,0);g.add(leg)});
+ scene.add(g);return g;
 }
-loop();
-</script>
-</body>
-</html>
+let player=makePlayer(0x0044ff);player.position.set(0,0,18);
+let keeper=makePlayer(0xffd400);keeper.position.set(0,0,-26.5);
+let defs=[makePlayer(0xff2222),makePlayer(0xff2222),makePlayer(0xff2222)];
+defs[0].position.set(-6,0,0);defs[1].position.set(6,0,0);defs[2].position.set(0,0
