@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ora Football</title>
+<style>
+body{font-family:Arial;text-align:center;color:white;padding:20px;background:linear-gradient(#061a3a,#0a7a2f 60%,#065c22)}
+.goal{font-size:90px;background:rgba(255,255,255,.92);border-radius:20px;padding:25px;margin:20px 0;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+button{font-size:20px;font-weight:bold;padding:16px 20px;margin:5px;border:0;border-radius:12px;background:#ffd400}
+.player{font-size:80px;text-shadow:0 8px 15px rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<h1>⚽ Ora Penalty Game</h1>
+<div class="player">🏃‍♂️</div>
+<div style="font-size:35px">🧦✂️ 🧦✂️</div>
+<p>Cut socks, no cramps 😄</p>
+<div class="goal" id="goal">🥅</div>
+<h2 id="msg">Choose where to shoot</h2>
+<h3 id="score">Score: 0 / 0</h3>
+<button onclick="shoot(0)">⬅️ Left</button>
+<button onclick="shoot(1)">⬆️ Center</button>
+<button onclick="shoot(2)">➡️ Right</button>
+<script>
+let goals=0, shots=0;
+function shoot(p){
+  let keeper=Math.floor(Math.random()*3);
+  shots++;
+  if(p===keeper){
+    document.getElementById('goal').innerText='🧤⚽';
+    document.getElementById('msg').innerText='Saved by the keeper!';
+  }else{
+    goals++;
+    document.getElementById('goal').innerText='⚽🥅';
+    document.getElementById('msg').innerText='GOAL! 🎉';
+  }
+  document.getElementById('score').innerText='Score: '+goals+' / '+shots;
+}
+</script>
+</body>
+</html>
